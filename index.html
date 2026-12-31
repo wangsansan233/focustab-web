@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>静隅 FocusTab · 极简专注钟与离线白噪音</title>
+  <meta name="description" content="点开即用的极简专注工作台：自定义番茄钟、纯代码离线白噪音、今日核心 3 件事与深浅双主题。无广告、免登录、数据仅存本地。">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%23090e1a'/%3E%3Ccircle cx='32' cy='32' r='16' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <main class="page">
+    <!-- 顶部状态栏 -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-name">静隅 FocusTab</span>
+        <span class="brand-badge">Web 体验版</span>
+      </div>
+      <div class="topbar-right">
+        <button class="theme-pill" id="theme-toggle-btn" type="button" title="切换深蓝夜色 / 浅色磨砂纸张主题">
+          <span class="theme-icon" id="theme-icon">🌙</span>
+          <span id="theme-label">深蓝夜色</span>
+        </button>
+        <div class="stat-pill" title="今日完成的专注次数">
+          今日专注 <strong id="completed-count">0</strong> 次
+        </div>
+        <a class="ext-pill" href="#extension-section">
+          <span class="ext-dot"></span>
+          <span>完整版插件 ↓</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- 中央时间与轻问候 -->
+    <section class="hero">
+      <div class="clock" id="clock">00:00</div>
+      <div class="hero-meta">
+        <span class="date-line" id="date-line">加载中...</span>
+      </div>
+      <p class="greeting" id="greeting">此刻开始，只做一件最重要的事。</p>
+    </section>
+
+    <!-- 核心双卡区：今日3件事 + 深度专注钟与白噪音 -->
+    <section class="workspace-grid">
+      <!-- 任务卡 -->
+      <article class="card tasks-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">今日核心 3 件事</h2>
+            <p class="card-subtitle">只留最重要的 3 件，勾选记录保存在本机浏览器</p>
+          </div>
+          <span class="task-counter" id="task-counter">0 / 3</span>
+        </div>
+
+        <ul class="task-list" id="task-list"></ul>
+
+        <form class="task-form" id="task-form">
+          <input
+            type="text"
+            id="task-input"
+            class="text-input"
+            placeholder="写下一件此刻最该完成的事，回车添加..."
+            maxlength="72"
+            autocomplete="off"
+          >
+          <button type="submit" class="btn btn-primary" id="add-task-btn">添加</button>
+        </form>
+        <p class="helper-hint" id="task-limit-hint" hidden>已满 3 件核心任务。先完成或清理其中一件，保持聚焦。</p>
+      </article>
+
+      <!-- 番茄钟与白噪音卡（手机端优先显示在最前面） -->
+      <article class="card focus-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">深度专注钟</h2>
+            <p class="card-subtitle">点开即用，内置 20 分微习惯练习档与自由时长</p>
+          </div>
+        </div>
+
+        <div class="mode-tabs mode-tabs-full" role="tablist" aria-label="计时模式">
+          <button class="mode-tab" data-mode="focus20" type="button">20分练习</button>
+          <button class="mode-tab active" data-mode="focus25" type="button">25分</button>
+          <button class="mode-tab" data-mode="focus45" type="button">45分</button>
+          <button class="mode-tab" data-mode="custom" id="custom-mode-tab" type="button">自定30分</button>
+          <button class="mode-tab" data-mode="break5" type="button">休5分</button>
+        </div>
+
+        <form class="custom-duration-bar" id="custom-duration-form" hidden>
+          <span class="custom-duration-label">专注时长</span>
+          <div class="custom-duration-controls">
+            <button class="step-btn" id="custom-minus-btn" type="button" aria-label="减少5分钟">-5</button>
+            <input
+              type="number"
+              id="custom-minutes-input"
+              class="custom-minutes-input"
+              min="1"
+              max="180"
+              step="1"
+              value="30"
+              aria-label="自定义专注分钟数"
+            >
+            <span class="custom-unit">分钟</span>
+            <button class="step-btn" id="custom-plus-btn" type="button" aria-label="增加5分钟">+5</button>
+          </div>
+          <button class="btn btn-ghost btn-sm" type="submit">应用</button>
+        </form>
+
+        <div class="timer-display-wrap">
+          <div class="timer-display" id="timer-display">25:00</div>
+          <div class="timer-controls">
+            <button class="btn btn-primary btn-lg" id="timer-toggle-btn" type="button">开始专注</button>
+            <button class="btn btn-ghost" id="timer-reset-btn" type="button">重置</button>
+          </div>
+        </div>
+
+        <!-- 白噪音区 -->
+        <div class="divider"></div>
+        <div class="sound-section">
+          <div class="sound-header">
+            <span class="section-label">环境白噪音（纯代码实时合成 · 零音频流量）</span>
+            <div class="volume-wrap">
+              <span class="volume-label">音量</span>
+              <input type="range" id="volume-slider" min="0" max="100" value="45" aria-label="白噪音音量">
+            </div>
+          </div>
+          <div class="sound-grid">
+            <button class="sound-btn" data-sound="rain" type="button">
+              <span class="sound-icon">🌧</span>
+              <span>窗外细雨</span>
+            </button>
+            <button class="sound-btn" data-sound="ocean" type="button">
+              <span class="sound-icon">🌊</span>
+              <span>夜色海浪</span>
+            </button>
+            <button class="sound-btn" data-sound="warm" type="button">
+              <span class="sound-icon">🎧</span>
+              <span>静谧暖噪</span>
+            </button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 底部极简插件介绍区 -->
+    <section class="card extension-section" id="extension-section" aria-labelledby="ext-title">
+      <div class="ext-head">
+        <span class="ext-eyebrow">桌面完整版 · 浏览器插件</span>
+        <h2 class="ext-title" id="ext-title">需要真正“拦住摸鱼”？试试静隅 FocusTab 完整插件</h2>
+        <p class="ext-lead">
+          当前网页版适合随时打开计时听白噪音；在电脑端安装浏览器插件后，可接管新标签页并解锁自动拦截与每日卡片同步。
+        </p>
+      </div>
+
+      <div class="ext-feature-grid">
+        <div class="ext-feature-item">
+          <div class="ext-feature-icon" aria-hidden="true">🛡️</div>
+          <h3 class="ext-feature-title">专注联动防摸鱼护盾</h3>
+          <p class="ext-feature-desc">
+            启动番茄钟期间，访问 B 站、微博、抖音、小红书、知乎等分心站点会自动跳回专注提醒页；计时结束自动放行，也支持自定义域名与全天常驻模式。
+          </p>
+        </div>
+
+        <div class="ext-feature-item">
+          <div class="ext-feature-icon" aria-hidden="true">📋</div>
+          <h3 class="ext-feature-title">今日卡片 Markdown 自动同步</h3>
+          <p class="ext-feature-desc">
+            支持绑定本地笔记文件夹或直接粘贴 Markdown，每天自动填入今日定调、核心 3 件事与避坑红线，且保留已勾选进度。
+          </p>
+        </div>
+
+        <div class="ext-feature-item">
+          <div class="ext-feature-icon" aria-hidden="true">🔒</div>
+          <h3 class="ext-feature-title">纯原生本地运行 · 零账号</h3>
+          <p class="ext-feature-desc">
+            无广告、免登录、不向任何服务器上传数据；即使关掉专注页标签，后台闹钟与拦截规则依然精准生效，兼容 Chrome / Edge / 夸克浏览器。
+          </p>
+        </div>
+      </div>
+
+      <div class="ext-compare-strip">
+        <span class="compare-chip">当前：Web 体验版（手机 / 电脑点开即用）</span>
+        <span class="compare-chip compare-chip-accent">桌面插件版：多出防摸鱼护盾 + 后台闹钟 + Markdown 自动同步</span>
+      </div>
+    </section>
+
+    <!-- 底部轻提示 -->
+    <footer class="footer-note">
+      静隅 FocusTab Web · 纯静态前端零依赖，所有任务与偏好仅保存在你的当前浏览器本地。
+    </footer>
+  </main>
+
+  <!-- 轻提示 Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
